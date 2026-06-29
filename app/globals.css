@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  /* Léa Cafetería — design tokens */
+  --color-rosa: #d391a8;        /* logo pink */
+  --color-rosa-deep: #8b4a5c;   /* deep rose for small text contrast */
+  --color-durazno: #f7e8d4;     /* warm peach, from the floral backdrop */
+  --color-crema: #faf6f0;       /* base background */
+  --color-dorado: #c9a66b;        /* gold ring / "Para tomar" bands — decorative use only */
+  --color-dorado-deep: #8c6a34;   /* readable gold for small text on light bg */
+  --color-carbon: #2b2420;      /* warm charcoal, not pure black */
+
+  --font-display: var(--font-fraunces);
+  --font-body: var(--font-inter);
+}
+
+@theme inline {
+  --color-rosa: var(--color-rosa);
+  --color-rosa-deep: var(--color-rosa-deep);
+  --color-durazno: var(--color-durazno);
+  --color-crema: var(--color-crema);
+  --color-dorado: var(--color-dorado);
+  --color-dorado-deep: var(--color-dorado-deep);
+  --color-carbon: var(--color-carbon);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-carbon);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* hide scrollbar on the category pill rail, keep it scrollable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* subtle floral-petal ambient backdrop, echoing the PDF cover without being literal */
+.petal-bg {
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(211, 145, 168, 0.16) 0%, transparent 38%),
+    radial-gradient(circle at 85% 12%, rgba(201, 166, 107, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 70% 75%, rgba(211, 145, 168, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 18% 80%, rgba(247, 232, 212, 0.55) 0%, transparent 45%);
+}
