@@ -1,114 +1,197 @@
-# Léa Cafetería — Menú Digital (Etapa 1)
+# Léa Cafetería — Menú Digital + Panel de Administración
 
-Carta digital pública para Léa Cafetería (Ramón Carrasco 99, Strip Open Limas, Chile),
-construida con Next.js 16 (App Router) + TypeScript + Tailwind CSS v4.
+Carta digital pública + panel de administración para Léa Cafetería
+(Ramón Carrasco 99, Strip Open Lomas, Concepción, Chile), construida con
+Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + Neon Postgres.
 
-Esta entrega cubre **solo la Etapa 1**: el menú público completo, con el catálogo
-real extraído de la carta en PDF como array hardcodeado. El carrito de WhatsApp,
-la base de datos (Neon) y el panel de administración quedan para las próximas etapas,
-como se acordó.
+## Qué incluye esta entrega
+
+- **Menú público** con los 94 productos reales extraídos de la carta en PDF,
+  organizados en 13 categorías, con scroll-spy, modificadores, y un
+  **"Mi pedido"** flotante para armar la lista antes de hablarle al mesero
+  (no envía nada a ningún lado — es solo un recordatorio visual).
+- **Carga dinámica desde base de datos** vía `/api/products`, con el catálogo
+  hardcodeado original como *fallback* si la base de datos no está conectada
+  todavía — el sitio nunca se queda en blanco.
+- **Panel de administración** en `/admin` (protegido con usuario y clave fijos)
+  para crear, editar, eliminar y ocultar productos sin tocar código, incluyendo:
+  - Subida de foto por producto (se guarda como imagen comprimida en la
+    propia base de datos, sin necesidad de un servicio de storage externo).
+  - Toggle de "Nuevo" (badge) y de "Activo" (visible en el menú público).
+  - Editor de grupos de modificadores (agregar/quitar grupos y opciones,
+    con su recargo).
 
 ## Cómo correrlo localmente
 
 ```bash
 npm install
+cp .env.example .env.local   # completa DATABASE_URL y las credenciales
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000).
+Abre [http://localhost:3000](http://localhost:3000) para la carta pública,
+y [http://localhost:3000/admin](http://localhost:3000/admin) para el panel.
 
-## Cómo desplegarlo en Vercel (sin terminal)
+## Cómo conectar la base de datos (Neon + Vercel)
 
-1. Sube este proyecto a un repositorio de GitHub (puedes arrastrar el ZIP extraído
-   a la interfaz web de GitHub, o usar "Add file → Upload files").
-2. En [vercel.com](https://vercel.com), click "Add New → Project" e importa ese repositorio.
-3. Vercel detecta Next.js automáticamente — no se necesita configuración adicional
-   para esta etapa (todavía no hay base de datos ni variables de entorno).
-4. Click "Deploy". Listo.
+1. En tu proyecto de Vercel, ve a la pestaña **Storage** → **Create Database**
+   → elige **Neon (Postgres)** → sigue el flujo de creación.
+2. Vercel inyecta automáticamente la variable `DATABASE_URL` en tu proyecto
+   — no necesitas copiarla a mano en producción.
+3. Abre el **SQL Editor** de Neon (desde el dashboard de Neon, o el botón
+   "Open in Neon" desde Vercel → Storage) y ejecuta, en este orden:
+   - El contenido completo de `db/schema.sql` (crea las tablas).
+   - El contenido completo de `db/seed.sql` (carga los 94 productos reales).
+4. El `seed.sql` es **idempotente**: hace `TRUNCATE` antes de insertar, así
+   que puedes volver a correrlo sin duplicar datos si necesitas resetear
+   el catálogo a su estado original.
+5. Si en algún momento cambias `lib/products.ts` (el catálogo hardcodeado)
+   y quieres regenerar el seed automáticamente en vez de editar el SQL a
+   mano, corre:
+   ```bash
+   npx tsx scripts/generate-seed.ts
+   ```
+   Esto sobreescribe `db/seed.sql` a partir del array de productos.
 
-## Qué incluye esta etapa
+## Variables de entorno necesarias
 
-- **Navbar fijo** con el logo de Léa (procesado para fondo transparente real) y
-  botón directo a WhatsApp.
-- **Hero** con la identidad visual de la marca (oso del logo como elemento de fondo sutil).
-- **Navegación de categorías** en pills horizontales con scroll-spy y scroll suave —
-  13 categorías, en el mismo orden que la carta física.
-- **Grid de productos** con 90 productos reales extraídos del PDF, organizados por categoría,
-  con descripciones, precios y badges "Nuevo" donde la carta los marca.
-- **Modificadores visibles**: el único producto de la carta con variantes de precio explícitas
-  (Tostada con Palta y Tomates Cherry, con sus 3 agregados) ya muestra esa estructura en la
-  tarjeta — la lógica interactiva de selección se construye en la Etapa 2.
-- **Viewport mobile-first** sin zoom (`maximum-scale=1, user-scalable=no`), tal como se pidió.
-- **Fuentes autohospedadas** (Fraunces para títulos, Inter para texto) vía `next/font/local`,
-  sin dependencia de red en build time.
-- **Footer** con dirección, WhatsApp e Instagram reales.
+Copia `.env.example` a `.env.local` (en local) o configúralas en
+Vercel → Settings → Environment Variables (en producción):
 
-## Decisiones y asunciones tomadas
+| Variable | Descripción |
+|---|---|
+| `DATABASE_URL` | La inyecta Vercel automáticamente al conectar Neon. En local, tu connection string de Neon. |
+| `ADMIN_USERNAME` | Usuario para entrar a `/admin`. |
+| `ADMIN_PASSWORD` | Clave para entrar a `/admin`. |
+| `ADMIN_SESSION_SECRET` | Clave secreta para firmar las cookies de sesión. Genera una propia con `openssl rand -hex 32` — no uses la del `.env.example`. |
 
-- **Paleta de color**: no se especificó una paleta en el prompt original (ese prompt
-  es genérico/reusable), así que la tomé directamente del PDF y del logo: rosa
-  empolvado `#D391A8` (logo), durazno cálido `#F7E8D4` (fondo floral del PDF), dorado
-  `#C9A66B` (franjas "Para tomar" y borde circular del logo), crema `#FAF6F0` y
-  carbón cálido `#2B2420` para texto. Se agregó `#8B4A5C` (rosa profundo) y
-  `#8C6A34` (dorado oscurecido) como variantes de mayor contraste para texto pequeño,
-  verificadas contra WCAG AA (mínimo 4.5:1) — los tonos originales más claros se
-  reservaron para fondos, bordes y decoración.
-- **Tortas individuales sin precio propio**: el PDF lista "Torta Léa", "Torta Eme",
-  "Torta Alma", "Torta Isa", "Torta Val" y "Torta Caluga" solo con su descripción,
-  bajo el precio general de "Trozo Torta" ($5.100). Se modelaron como productos
-  separados (para que cada uno tenga su propia tarjeta con descripción), pero con
-  `priceLabel: "$5.100 el trozo"` en vez de un precio propio, dejando claro que
-  comparten el precio base. Si prefieres fusionarlas en una sola tarjeta con
-  variantes, lo ajustamos en la próxima etapa.
-- **Único producto con modificadores reales**: la carta solo tiene un caso explícito
-  de variante con recargo — "Tostada con Palta y Tomates Cherry" con sus 3 agregados
-  (jamón de pavo +$1.100, jamón serrano +$1.600, carpaccio de salmón +$1.600). El resto
-  de la carta no usa esa estructura (son productos de precio fijo). Por eso el sistema
-  de modificadores completo (selección interactiva, recargos por exceso, etc.) se
-  construye en la Etapa 2, ya que de momento solo hay un caso real que lo necesite.
-- **"Akira Snacks" (galletas para mascotas)**: el PDF lo presenta como una nota lateral
-  decorativa, no como parte de "Bebidas y Jugos" ni ninguna otra categoría. Se le dio
-  su propia categoría pequeña al final, ya que es un producto real con precio ($2.300)
-  pero conceptualmente distinto (es para la mascota del cliente, no para la persona).
-- **No se encontraron errores de tipeo en los precios** del PDF (a diferencia del
-  prompt original, que anticipaba ese escenario) — todos los precios se transcribieron
-  tal cual aparecen.
-- **No se incluyó el ícono de carrito ni contador de items** en el navbar todavía,
-  porque esta etapa es solo la carta visual sin lógica de pedidos — se agrega en la
-  Etapa 3 junto con el carrito funcional, para no dejar un botón inerte.
-- **Logo**: el PNG original tenía fondo blanco sólido; se procesó con Pillow para
-  convertir ese blanco en transparencia real (`public/logo-lea.png`).
-- **Fuentes**: Fraunces (display) e Inter (body), descargadas del repositorio oficial
-  de Google Fonts en GitHub y autohospedadas vía `next/font/local`, sin depender de
-  acceso a Google Fonts en tiempo de build.
+**Credenciales configuradas para esta entrega:** usuario `leacafeteria`,
+clave `leacafeteria123`. Puedes cambiarlas cuando quieras editando las
+variables de entorno en Vercel (no requiere tocar código ni redesplegar
+el catálogo).
 
-## Próximas etapas (cuando quieras seguir)
+## Cómo desplegar en Vercel
 
-- **Etapa 2**: sistema de modificadores interactivo (modal de personalización).
-- **Etapa 3**: base de datos (Neon + Vercel), carrito de WhatsApp con envío síncrono,
-  guardado de pedidos.
-- **Etapa 4**: panel de administración `/admin` (solo gestión de productos).
+1. Sube este proyecto a un repositorio de GitHub.
+2. En [vercel.com](https://vercel.com), "Add New → Project" e importa el repo.
+3. Antes del primer deploy (o después, y luego redeploy), agrega las 4
+   variables de entorno de la tabla anterior en Settings → Environment Variables.
+4. Conecta Neon desde Storage (ver sección anterior) y corre `schema.sql` +
+   `seed.sql` en el SQL Editor de Neon.
+5. Deploy.
+
+## Decisiones y correcciones tomadas en esta etapa
+
+- **Tortas individuales**: antes existía un producto genérico "Trozo Torta"
+  ($5.100) separado de las 6 tortas con nombre (Léa, Eme, Alma, Isa, Val,
+  Caluga). Se eliminó ese ítem duplicado — ahora cada torta individual tiene
+  directamente el precio normal de $5.100, sin texto adicional tipo "el trozo".
+- **Corrección de dirección**: el local queda en **Strip Open Lomas** (no
+  "Limas") y está en **Concepción** (no Coronel, que es donde Sebastián
+  tiene otros proyectos pero no este).
+- **"Mi pedido" / recordatorio de menú**: se agregó un botón flotante con
+  contador que abre un resumen de los productos marcados, con cantidades y
+  total estimado — pensado para armar el pedido mientras se lee la carta y
+  no olvidar nada al hablarle al mesero. No envía nada por WhatsApp ni a
+  ningún backend; es solo un estado en memoria del navegador (se pierde al
+  recargar la página). El envío real por WhatsApp queda para cuando lo pidas.
+- **Fotos de producto**: se implementó subida de archivo directo desde el
+  panel admin (sin URLs externas). La imagen se comprime y redimensiona en
+  el navegador (máx. 800px, calidad 80%) antes de convertirla a base64 y
+  guardarla directamente en la columna `image` de Postgres — no se necesita
+  un servicio de storage externo (S3, Vercel Blob, etc.) para esta etapa.
+  Si el catálogo crece mucho con fotos, eso es algo que se puede migrar a
+  Vercel Blob más adelante sin tocar el resto de la arquitectura.
+- **Badge "Nuevo"**: ahora es un campo editable (`is_new`) desde el panel
+  admin, en vez de estar fijo en el código.
+- **Versión de Next.js**: el proyecto usa Next.js 16.2.9 (la versión estable
+  más reciente al momento de crear el proyecto). Por eso el archivo de
+  protección de rutas se llama `proxy.ts` (no `middleware.ts`, que fue
+  renombrado a partir de Next.js 16) y la función exportada se llama `proxy`.
+
+## Limitación conocida de verificación en este entorno
+
+El driver `@neondatabase/serverless` (`Pool`/`Client`) se conecta a Neon vía
+**WebSocket**, no por el protocolo TCP estándar de Postgres — esto es
+intencional, para funcionar en runtimes serverless/edge. Por eso, **no es
+posible probarlo contra un Postgres genérico sin levantar también el proxy
+WebSocket de Neon** (`wsproxy`), que requiere Docker o compilar un binario en
+Go — ninguno de los dos estaba disponible en el entorno donde se construyó
+este proyecto.
+
+Para compensar esto, se verificó exhaustivamente lo que sí se podía verificar
+sin depender de ese transporte:
+- El **schema y el seed SQL** se probaron de punta a punta contra un
+  Postgres real (instalado en el entorno de desarrollo): las tablas se
+  crean correctamente, el seed carga los 94 productos sin errores, y es
+  idempotente (correrlo dos veces no duplica datos).
+- La **lógica de cada endpoint** (transformación de filas a JSON, manejo de
+  modificadores en JSONB, INSERT/UPDATE/DELETE con parámetros posicionales)
+  se verificó replicando exactamente las mismas queries con el driver
+  estándar `pg` contra ese mismo Postgres real — `@neondatabase/serverless`
+  es, según su propia documentación, un *drop-in replacement* de `pg` con
+  idéntica interfaz (`pool.query(text, params)`), por lo que solo cambia
+  el transporte interno, no la forma en que el código construye y usa las
+  queries.
+- El **flujo de autenticación completo** (login con credenciales correctas
+  e incorrectas, protección de `/admin/*` vía `proxy.ts`, verificación
+  independiente de sesión en cada endpoint de API, manejo seguro cuando
+  falta `ADMIN_SESSION_SECRET`, rechazo de tokens alterados o expirados)
+  se probó en vivo contra un servidor Next.js real corriendo en este
+  entorno, ya que esa parte no depende del driver de base de datos.
+
+**Lo único que no se pudo probar end-to-end en este entorno es la conexión
+real a un proyecto Neon en la nube.** Si al conectar tu Neon real algo no
+funciona como se espera, dilo en la próxima sesión y lo ajustamos — pero
+el código sigue exactamente el patrón oficial documentado por Neon para
+Next.js (`Pool` desde `@neondatabase/serverless`, parámetros posicionales).
 
 ## Estructura del proyecto
 
 ```
 app/
-  layout.tsx       — fuentes, viewport, metadata
-  page.tsx         — ensambla la página completa
-  globals.css      — tokens de diseño (colores, tipografía)
+  layout.tsx              — fuentes, viewport, metadata, OrderProvider
+  page.tsx                — carta pública (carga desde /api/products, fallback hardcodeado)
+  proxy.ts (en la raíz)   — protege /admin/* (Next.js 16+, antes "middleware.ts")
+  api/
+    products/route.ts      — GET público del catálogo activo
+    categories/route.ts     — GET público de categorías
+    admin/
+      login/route.ts        — POST login (usuario/clave + cookie firmada)
+      logout/route.ts        — POST logout
+      products/route.ts       — GET lista todo (admin) / POST crea producto
+      products/[id]/route.ts   — PATCH edita / DELETE elimina
+  admin/
+    layout.tsx              — header del panel + logout
+    login/page.tsx           — formulario de login
+    productos/page.tsx        — CRUD de productos agrupado por categoría
 components/
-  Navbar.tsx
-  Hero.tsx
-  CategoryNav.tsx  — scroll-spy + scroll suave
-  CategorySection.tsx
-  ProductCard.tsx
-  Footer.tsx
+  Navbar.tsx, Hero.tsx, CategoryNav.tsx, CategorySection.tsx,
+  ProductCard.tsx, Footer.tsx, OrderReminder.tsx ("Mi pedido")
+  admin/
+    ProductForm.tsx          — formulario crear/editar con subida de foto
+    ModifierGroupsEditor.tsx  — editor de grupos de modificadores
 lib/
-  types.ts         — tipos de Producto / Categoría
-  products.ts       — catálogo completo (90 productos, 13 categorías)
-  format.ts         — formato de precios en CLP
-  fonts.ts          — configuración de next/font/local
+  types.ts, admin-types.ts   — tipos compartidos
+  products.ts                 — catálogo hardcodeado (fallback + fuente del seed)
+  db.ts                        — conexión a Neon (@neondatabase/serverless)
+  auth.ts                       — sesión admin con Web Crypto API (HMAC-SHA256)
+  require-admin.ts               — verificación de sesión por endpoint
+  image-upload.ts                 — compresión de fotos en el navegador
+  OrderContext.tsx                 — estado de "Mi pedido" (en memoria)
+  format.ts, fonts.ts                — utilidades
+db/
+  schema.sql                — tablas: categories, products, orders
+  seed.sql                   — generado programáticamente desde lib/products.ts
+scripts/
+  generate-seed.ts           — regenera db/seed.sql desde el catálogo
 public/
-  logo-lea.png      — logo con transparencia real
-  fonts/            — Fraunces.ttf, Inter.ttf
+  logo-lea.png               — logo con transparencia real
+  fonts/                      — Fraunces.ttf, Inter.ttf (autohospedadas)
 ```
+
+## Próximos pasos pendientes (cuando quieras seguir)
+
+- Envío real del pedido por WhatsApp (con el formato de mensaje agrupado
+  por categoría de modificador) y guardado en la tabla `orders`.
+- Selección de modalidad (Delivery/Retiro) y datos del cliente en el carrito.

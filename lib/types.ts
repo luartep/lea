@@ -16,6 +16,10 @@ export interface Product {
   priceLabel?: string; // override display, e.g. "Desde $5.100"
   badge?: "NEW";
   modifierGroups?: ModifierGroup[];
+  image?: string | null; // data URL (base64) or external URL
+  category?: string; // category id — present when product comes flat from the API/DB
+  active?: boolean; // visible on the public menu; defaults to true when absent (hardcoded fallback)
+  sortOrder?: number;
 }
 
 export interface Category {

@@ -23,13 +23,13 @@ export default function Hero() {
         </div>
 
         <p className="font-body text-[0.7rem] font-semibold tracking-[0.3em] uppercase text-dorado-deep mb-3">
-          Café de especialidad · Coronel
+          Café de especialidad · Concepción
         </p>
 
         <h1 className="font-display text-4xl sm:text-5xl leading-[1.05] text-rosa-deep">
           Tu rincón dulce
           <br />
-          en Strip Open Limas
+          en Strip Open Lomas, Concepción
         </h1>
 
         <p className="mt-4 max-w-md text-sm sm:text-base text-carbon/70 leading-relaxed">
@@ -42,7 +42,7 @@ export default function Hero() {
           <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
             <path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" />
           </svg>
-          Ramón Carrasco 99, Strip Open Limas
+          Ramón Carrasco 99, Strip Open Lomas, Concepción
         </div>
       </div>
     </section>

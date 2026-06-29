@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { categories } from "@/lib/products";
+import { Category } from "@/lib/types";
 
-export default function CategoryNav() {
-  const [active, setActive] = useState(categories[0].id);
+export default function CategoryNav({ categories }: { categories: Category[] }) {
+  const [active, setActive] = useState(categories[0]?.id ?? "");
   const railRef = useRef<HTMLDivElement>(null);
+
+  // valor mostrado: si todavía no hay "active" (categorías recién llegaron
+  // de la API), cae al primero sin necesitar un setState extra en un efecto
+  const displayActive = active || categories[0]?.id || "";
 
   useEffect(() => {
     const sections = categories
@@ -28,12 +32,12 @@ export default function CategoryNav() {
 
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [categories]);
 
   useEffect(() => {
-    const btn = railRef.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    const btn = railRef.current?.querySelector<HTMLElement>(`[data-id="${displayActive}"]`);
     btn?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [active]);
+  }, [displayActive]);
 
   function handleClick(id: string) {
     const el = document.getElementById(id);
@@ -54,7 +58,7 @@ export default function CategoryNav() {
             data-id={c.id}
             onClick={() => handleClick(c.id)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-              active === c.id
+              displayActive === c.id
                 ? "bg-rosa-deep text-white shadow-sm"
                 : "bg-white text-carbon/65 border border-dorado/30 hover:border-rosa/40 hover:text-rosa-deep"
             }`}

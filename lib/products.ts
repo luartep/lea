@@ -1,9 +1,9 @@
 import { Category } from "./types";
 
 // Catálogo extraído directamente del PDF de la carta física "Léa Cafetería".
-// No se inventaron productos. Donde el PDF no especifica un precio fijo
-// (ej. tortas individuales que comparten el precio de "Trozo Torta", o
-// "consultar disponibilidad"), se documenta con priceLabel.
+// No se inventaron productos. Cada torta individual tiene el precio normal
+// de trozo ($5.100), que en el PDF aparecía agrupado bajo "Trozo Torta" pero
+// se desglosó por torta para mayor claridad.
 
 export const categories: Category[] = [
   {
@@ -11,51 +11,40 @@ export const categories: Category[] = [
     label: "Tortas",
     products: [
       {
-        id: "trozo-torta",
-        name: "Trozo Torta",
-        price: 5100,
-      },
-      {
         id: "torta-lea",
         name: "Torta Léa",
         description: "Hojarasca, manjar y merengue rosado",
-        price: null,
-        priceLabel: "$5.100 el trozo",
+        price: 5100,
       },
       {
         id: "torta-eme",
         name: "Torta Eme",
         description: "Torta de chocolate con trufa, manjar, ganache y virutas",
-        price: null,
-        priceLabel: "$5.100 el trozo",
+        price: 5100,
       },
       {
         id: "torta-alma",
         name: "Torta Alma",
         description: "Hojarasca, frambuesas, crema pastelera, crema, manjar",
-        price: null,
-        priceLabel: "$5.100 el trozo",
+        price: 5100,
       },
       {
         id: "torta-isa",
         name: "Torta Isa",
         description: "Bizcocho zanahoria nuez, manjar, frosting",
-        price: null,
-        priceLabel: "$5.100 el trozo",
+        price: 5100,
       },
       {
         id: "torta-val",
         name: "Torta Val",
         description: "Torta tres leches con frambuesas, manjar y merengue suizo",
-        price: null,
-        priceLabel: "$5.100 el trozo",
+        price: 5100,
       },
       {
         id: "torta-caluga",
         name: "Torta Caluga",
         description: "Torta de galleta y nuez con caluga y frambuesas",
-        price: null,
-        priceLabel: "$5.100 el trozo",
+        price: 5100,
         badge: "NEW",
       },
       {
@@ -604,7 +593,7 @@ export const categories: Category[] = [
 
 export const brand = {
   name: "Léa Cafetería",
-  address: "Ramón Carrasco 99, Strip Open Limas",
+  address: "Ramón Carrasco 99, Strip Open Lomas, Concepción",
   whatsapp: "56962447546",
   instagram: "leacafeteria",
 };
