@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function Hero() {
   return (
-    <section id="top" className="relative pt-28 pb-14 px-6 overflow-hidden petal-bg">
+    <section id="top" className="relative pt-28 pb-14 px-6 overflow-hidden">
       {/* signature: oversized, faint bear silhouette echoing the logo, like the floral wall behind the real logo */}
       <div
         className="pointer-events-none absolute -right-16 -top-6 w-72 h-72 sm:w-96 sm:h-96 opacity-[0.07] rotate-[8deg]"

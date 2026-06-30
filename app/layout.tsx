@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${fraunces.variable} ${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#FAF6F0] text-[#2B2420]">
+      <body className="min-h-full flex flex-col text-[#2B2420]">
         <OrderProvider>{children}</OrderProvider>
       </body>
     </html>

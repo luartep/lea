@@ -31,9 +31,21 @@ html {
 }
 
 body {
-  background: var(--color-crema);
+  background-color: var(--color-crema);
+  /* Mobile-first: imagen floral pequeña (11 KB), flores en laterales, se repite verticalmente */
+  background-image: url('/bg-floral-mobile.jpg');
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: top center;
   color: var(--color-carbon);
   font-family: var(--font-body), system-ui, sans-serif;
+}
+
+/* Desktop: imagen de mayor resolución */
+@media (min-width: 769px) {
+  body {
+    background-image: url('/bg-floral-desktop.jpg');
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
