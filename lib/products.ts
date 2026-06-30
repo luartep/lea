@@ -220,19 +220,21 @@ export const categories: Category[] = [
   {
     id: "sandwich",
     label: "Sandwich",
-    addon: "+ $1.100 agrega palta a tu sandwich",
+    addon: "+ $1.000 agrega palta a tu sandwich",
     products: [
       {
         id: "banus",
         name: "Banús",
         description: "En pan ciabatta · Pollo grillé, palta, rúcula, salsa alioli",
         price: 9300,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta extra", price: 1000 }] }],
       },
       {
         id: "vancouver",
         name: "Vancouver",
         description: "En pan ciabatta · Roast beef, tomates asados, pesto y mozzarella",
         price: 9900,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
       {
         id: "vegan",
@@ -240,18 +242,21 @@ export const categories: Category[] = [
         description:
           "En pan ciabatta · Palta, humus, champiñones salteados y lechuga hidropónica",
         price: 7800,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta extra", price: 1000 }] }],
       },
       {
         id: "malaga",
         name: "Málaga",
         description: "En pan ciabatta · Salmón, palta, rúcula y salsa tártara",
         price: 9500,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta extra", price: 1000 }] }],
       },
       {
         id: "bambino",
         name: "Bambino",
         description: "En pan de papa · Jamón de pavo y queso mantecoso",
         price: 6100,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
       {
         id: "andalucia-2",
@@ -259,24 +264,28 @@ export const categories: Category[] = [
         description: "En bagel · Salmón, queso crema y rúcula",
         price: 9300,
         badge: "NEW",
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
       {
         id: "alcazaba",
         name: "Alcazaba",
         description: "En croissant · Jamón serrano, queso crema, rúcula, tomate cherry y pesto",
         price: 7800,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
       {
         id: "san-pedro",
         name: "San Pedro",
         description: "En croissant · Jamón, queso",
         price: 7800,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
       {
         id: "sevilla",
         name: "Sevilla",
         description: "Waffle salado · Rúcula, jamón serrano, tomate cherry, queso parmesano y pesto",
         price: 9300,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
       {
         id: "mediterraneo",
@@ -284,6 +293,7 @@ export const categories: Category[] = [
         description:
           "Waffle salado · Carpaccio de salmón, queso crema, berros, sésamo y tomate cherry",
         price: 9300,
+        modifierGroups: [{ label: "Agregar", options: [{ name: "Palta", price: 1000 }] }],
       },
     ],
   },

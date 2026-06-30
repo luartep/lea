@@ -20,6 +20,11 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + Neon Postgres.
   - Toggle de "Nuevo" (badge) y de "Activo" (visible en el menú público).
   - Editor de grupos de modificadores (agregar/quitar grupos y opciones,
     con su recargo).
+  - **Gestión de categorías**: crear categorías nuevas eligiendo manualmente
+    en qué posición del menú aparecen (al inicio, o después de cualquier
+    categoría existente), con nota y aviso destacado opcionales. Una
+    categoría con productos dentro no se puede eliminar hasta vaciarla
+    primero, para evitar perder productos por accidente.
 
 ## Cómo correrlo localmente
 
@@ -104,6 +109,13 @@ el catálogo).
   Vercel Blob más adelante sin tocar el resto de la arquitectura.
 - **Badge "Nuevo"**: ahora es un campo editable (`is_new`) desde el panel
   admin, en vez de estar fijo en el código.
+- **Crear categorías desde el admin**: al elegir "después de X categoría" o
+  "al inicio", el sistema reordena automáticamente las posiciones (`sort_order`)
+  de todas las categorías afectadas, para que nunca queden dos categorías
+  con la misma posición — eso evitaría que el orden en el menú público
+  dependiera de algo impredecible. Una categoría no se puede eliminar si
+  todavía tiene productos dentro (el sistema te avisa cuántos productos
+  tiene); hay que mover o borrar esos productos primero.
 - **Versión de Next.js**: el proyecto usa Next.js 16.2.9 (la versión estable
   más reciente al momento de crear el proyecto). Por eso el archivo de
   protección de rutas se llama `proxy.ts` (no `middleware.ts`, que fue
@@ -161,16 +173,19 @@ app/
       logout/route.ts        — POST logout
       products/route.ts       — GET lista todo (admin) / POST crea producto
       products/[id]/route.ts   — PATCH edita / DELETE elimina
+      categories/route.ts       — GET lista todo (admin) / POST crea categoría
+      categories/[id]/route.ts   — PATCH edita / DELETE elimina (si no tiene productos)
   admin/
     layout.tsx              — header del panel + logout
     login/page.tsx           — formulario de login
-    productos/page.tsx        — CRUD de productos agrupado por categoría
+    productos/page.tsx        — CRUD de productos y categorías agrupado por categoría
 components/
   Navbar.tsx, Hero.tsx, CategoryNav.tsx, CategorySection.tsx,
   ProductCard.tsx, Footer.tsx, OrderReminder.tsx ("Mi pedido")
   admin/
     ProductForm.tsx          — formulario crear/editar con subida de foto
     ModifierGroupsEditor.tsx  — editor de grupos de modificadores
+    CategoryForm.tsx           — formulario crear categoría con selector de posición
 lib/
   types.ts, admin-types.ts   — tipos compartidos
   products.ts                 — catálogo hardcodeado (fallback + fuente del seed)

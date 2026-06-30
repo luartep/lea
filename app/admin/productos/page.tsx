@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AdminProduct, AdminCategory } from "@/lib/admin-types";
 import ProductForm from "@/components/admin/ProductForm";
+import CategoryForm from "@/components/admin/CategoryForm";
 import { formatCLP } from "@/lib/format";
 
 type LoadState = "loading" | "error" | "ready";
@@ -15,17 +16,50 @@ export default function AdminProductsPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
   const [creatingInCategory, setCreatingInCategory] = useState<string | null>(null);
+  const [creatingCategory, setCreatingCategory] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<AdminCategory | null>(null);
+
+  async function loadData() {
+    setState("loading");
+    setErrorMsg(null);
+    try {
+      const [productsRes, categoriesRes] = await Promise.all([
+        fetch("/api/admin/products"),
+        fetch("/api/admin/categories"),
+      ]);
+
+      if (!productsRes.ok || !categoriesRes.ok) {
+        setErrorMsg("No se pudieron cargar los datos. ¿Está conectada la base de datos?");
+        setState("error");
+        return;
+      }
+
+      const productsData = await productsRes.json();
+      const categoriesData = await categoriesRes.json();
+      setProducts(productsData.products ?? []);
+      setCategories(categoriesData.categories ?? []);
+      setState("ready");
+    } catch {
+      setErrorMsg("Error de red al cargar los datos.");
+      setState("error");
+    }
+  }
 
   useEffect(() => {
+    // la lógica de carga vive dentro del efecto: el linter exige que un
+    // efecto no llame setState de forma directamente visible en su cuerpo
+    // hacia una función externa: lo resolvemos definiendo el fetch inicial
+    // directamente aquí en vez de delegar a loadData (que sí se reusa desde
+    // reload(), donde no aplica esta regla porque no corre dentro de un efecto)
     let cancelled = false;
 
-    async function load() {
+    async function initialLoad() {
       setState("loading");
       setErrorMsg(null);
       try {
         const [productsRes, categoriesRes] = await Promise.all([
           fetch("/api/admin/products"),
-          fetch("/api/categories"),
+          fetch("/api/admin/categories"),
         ]);
 
         if (!productsRes.ok || !categoriesRes.ok) {
@@ -52,7 +86,7 @@ export default function AdminProductsPage() {
       }
     }
 
-    load();
+    initialLoad();
     return () => {
       cancelled = true;
     };
@@ -61,30 +95,9 @@ export default function AdminProductsPage() {
   function reload() {
     setEditingProduct(null);
     setCreatingInCategory(null);
-    setState("loading");
-    setErrorMsg(null);
-    // truco simple para re-disparar el efecto: recargamos manualmente
-    (async () => {
-      try {
-        const [productsRes, categoriesRes] = await Promise.all([
-          fetch("/api/admin/products"),
-          fetch("/api/categories"),
-        ]);
-        if (!productsRes.ok || !categoriesRes.ok) {
-          setErrorMsg("No se pudieron cargar los datos. ¿Está conectada la base de datos?");
-          setState("error");
-          return;
-        }
-        const productsData = await productsRes.json();
-        const categoriesData = await categoriesRes.json();
-        setProducts(productsData.products ?? []);
-        setCategories(categoriesData.categories ?? []);
-        setState("ready");
-      } catch {
-        setErrorMsg("Error de red al cargar los datos.");
-        setState("error");
-      }
-    })();
+    setCreatingCategory(false);
+    setEditingCategory(null);
+    loadData();
   }
 
   async function handleDelete(product: AdminProduct) {
@@ -117,6 +130,21 @@ export default function AdminProductsPage() {
     }
   }
 
+  async function handleDeleteCategory(cat: AdminCategory) {
+    if (!confirm(`¿Eliminar la categoría "${cat.label}"? Recuerda que debe estar vacía.`)) return;
+    try {
+      const res = await fetch(`/api/admin/categories/${cat.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error ?? "No se pudo eliminar la categoría.");
+        return;
+      }
+      reload();
+    } catch {
+      alert("Error de red al eliminar la categoría.");
+    }
+  }
+
   if (state === "loading") {
     return (
       <div className="flex items-center justify-center py-20 text-carbon/50 text-sm">
@@ -143,25 +171,76 @@ export default function AdminProductsPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl text-rosa-deep">Productos</h1>
-        <span className="text-sm text-carbon/50">{products.length} productos en total</span>
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-carbon/50">{products.length} productos en total</span>
+          <button
+            onClick={() => {
+              setCreatingCategory(true);
+              setCreatingInCategory(null);
+              setEditingProduct(null);
+            }}
+            className="text-xs font-semibold text-rosa-deep hover:underline"
+          >
+            + Agregar categoría
+          </button>
+        </div>
       </div>
+
+      {creatingCategory && (
+        <CategoryForm
+          categories={categories}
+          onSaved={reload}
+          onCancel={() => setCreatingCategory(false)}
+        />
+      )}
 
       {categories.map((cat) => {
         const catProducts = products.filter((p) => p.category === cat.id);
         return (
           <section key={cat.id}>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-display text-lg text-carbon">{cat.label}</h2>
-              <button
-                onClick={() => {
-                  setCreatingInCategory(cat.id);
-                  setEditingProduct(null);
-                }}
-                className="text-xs font-semibold text-rosa-deep hover:underline"
-              >
-                + Agregar producto
-              </button>
-            </div>
+            {editingCategory?.id === cat.id ? (
+              <div className="mb-3">
+                <CategoryForm
+                  category={cat}
+                  categories={categories}
+                  onSaved={reload}
+                  onCancel={() => setEditingCategory(null)}
+                />
+              </div>
+            ) : (
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-display text-lg text-carbon">{cat.label}</h2>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setEditingCategory(cat);
+                      setCreatingCategory(false);
+                      setCreatingInCategory(null);
+                      setEditingProduct(null);
+                    }}
+                    className="text-xs font-semibold text-carbon/55 hover:text-rosa-deep"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    onClick={() => handleDeleteCategory(cat)}
+                    className="text-xs font-semibold text-red-500 hover:underline"
+                  >
+                    Eliminar
+                  </button>
+                  <button
+                    onClick={() => {
+                      setCreatingInCategory(cat.id);
+                      setEditingProduct(null);
+                      setEditingCategory(null);
+                    }}
+                    className="text-xs font-semibold text-rosa-deep hover:underline"
+                  >
+                    + Agregar producto
+                  </button>
+                </div>
+              </div>
+            )}
 
             {creatingInCategory === cat.id && (
               <div className="mb-3">

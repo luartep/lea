@@ -17,5 +17,7 @@ export interface AdminProduct {
 export interface AdminCategory {
   id: string;
   label: string;
+  note?: string | null;
+  addon?: string | null;
   sort_order: number;
 }
